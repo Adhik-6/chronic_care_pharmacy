@@ -1,7 +1,8 @@
 import axios from 'axios';
 import { getToken, removeToken } from '@/utils/auth';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+// For Next.js API routes use relative path; for external backend set NEXT_PUBLIC_API_URL
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || '';
 
 const api = axios.create({
     baseURL: API_BASE_URL,

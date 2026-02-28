@@ -5,7 +5,7 @@ import { Prescription } from '@/types';
 import Badge from '@/components/ui/Badge';
 import Button from '@/components/ui/Button';
 import DispenseModal from './DispenseModal';
-import { Clock, User, Stethoscope, Pill } from 'lucide-react';
+import { Clock, User, Stethoscope, Pill, HeartPulse } from 'lucide-react';
 
 interface PrescriptionTableProps {
     prescriptions: Prescription[];
@@ -43,8 +43,9 @@ export default function PrescriptionTable({ prescriptions, onDispensed }: Prescr
                 <table className="min-w-full">
                     <thead>
                         <tr className="border-b border-gray-100">
-                            <th className="pb-3 px-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Patient ID</th>
-                            <th className="pb-3 px-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Patient Name</th>
+                            <th className="pb-3 px-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Rx ID</th>
+                            <th className="pb-3 px-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Patient</th>
+                            <th className="pb-3 px-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Disease</th>
                             <th className="pb-3 px-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Medicines</th>
                             <th className="pb-3 px-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Doctor</th>
                             <th className="pb-3 px-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Date</th>
@@ -54,10 +55,10 @@ export default function PrescriptionTable({ prescriptions, onDispensed }: Prescr
                     </thead>
                     <tbody className="divide-y divide-gray-50">
                         {prescriptions.map((rx) => (
-                            <tr key={rx._id} className="hover:bg-gray-50/50 transition-colors group">
+                            <tr key={rx._id} className="hover:bg-gray-50/50 transition-colors">
                                 <td className="py-4 px-4">
-                                    <span className="font-mono text-sm text-medical-blue font-semibold bg-blue-50 px-2 py-0.5 rounded">
-                                        {rx.patientUniqueId}
+                                    <span className="font-mono text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded">
+                                        {rx.prescriptionId || rx._id.slice(-8)}
                                     </span>
                                 </td>
                                 <td className="py-4 px-4">
@@ -65,19 +66,32 @@ export default function PrescriptionTable({ prescriptions, onDispensed }: Prescr
                                         <div className="w-7 h-7 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                                             <User size={13} className="text-gray-500" />
                                         </div>
-                                        <span className="text-sm font-medium text-gray-900">{rx.patientName}</span>
+                                        <div>
+                                            <p className="text-sm font-medium text-gray-900 leading-tight">{rx.patientName}</p>
+                                            <p className="text-xs font-mono text-medical-blue">{rx.patientId}</p>
+                                        </div>
                                     </div>
                                 </td>
                                 <td className="py-4 px-4">
+                                    {rx.disease ? (
+                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-rose-50 border border-rose-200 text-rose-700 rounded text-xs font-medium">
+                                            <HeartPulse size={10} />
+                                            {rx.disease}
+                                        </span>
+                                    ) : (
+                                        <span className="text-xs text-gray-400">—</span>
+                                    )}
+                                </td>
+                                <td className="py-4 px-4">
                                     <div className="flex flex-wrap gap-1">
-                                        {rx.medicines.map((med, i) => (
+                                        {(rx.items || []).map((item, i) => (
                                             <span
                                                 key={i}
+                                                title={`${item.dosage} – ${item.frequency} × ${item.duration}`}
                                                 className="inline-flex items-center gap-1 px-2 py-0.5 bg-slate-50 border border-slate-200 text-slate-600 rounded text-xs"
-                                                title={`${med.dosage} – ${med.frequency} × ${med.duration}`}
                                             >
                                                 <Pill size={10} />
-                                                {med.name}
+                                                {item.medicineName}
                                             </span>
                                         ))}
                                     </div>
@@ -98,12 +112,8 @@ export default function PrescriptionTable({ prescriptions, onDispensed }: Prescr
                                     <Badge status={rx.status} />
                                 </td>
                                 <td className="py-4 px-4 text-right">
-                                    {rx.status === 'PENDING' && (
-                                        <Button
-                                            size="sm"
-                                            variant="primary"
-                                            onClick={() => setSelectedRx(rx)}
-                                        >
+                                    {rx.status === 'Pending' && (
+                                        <Button size="sm" variant="primary" onClick={() => setSelectedRx(rx)}>
                                             Dispense
                                         </Button>
                                     )}
@@ -117,10 +127,7 @@ export default function PrescriptionTable({ prescriptions, onDispensed }: Prescr
             <DispenseModal
                 prescription={selectedRx}
                 onClose={() => setSelectedRx(null)}
-                onDispensed={(id) => {
-                    setSelectedRx(null);
-                    onDispensed(id);
-                }}
+                onDispensed={(id) => { setSelectedRx(null); onDispensed(id); }}
             />
         </>
     );

@@ -1,39 +1,38 @@
 'use client';
 
 import React from 'react';
-
-type BadgeStatus = 'PENDING' | 'DISPENSED' | 'CANCELLED';
+import { PrescriptionStatus } from '@/types';
 
 interface BadgeProps {
-    status: BadgeStatus;
+    status: PrescriptionStatus;
     className?: string;
 }
 
-const statusConfig: Record<BadgeStatus, { label: string; classes: string }> = {
-    PENDING: {
+const statusConfig: Record<PrescriptionStatus, { label: string; classes: string; dot: string }> = {
+    Pending: {
         label: 'Pending',
         classes: 'bg-amber-50 text-amber-700 border border-amber-200',
+        dot: 'bg-amber-500',
     },
-    DISPENSED: {
+    Dispensed: {
         label: 'Dispensed',
         classes: 'bg-green-50 text-green-700 border border-green-200',
+        dot: 'bg-green-500',
     },
-    CANCELLED: {
+    Cancelled: {
         label: 'Cancelled',
         classes: 'bg-red-50 text-red-700 border border-red-200',
+        dot: 'bg-red-500',
     },
 };
 
 export default function Badge({ status, className = '' }: BadgeProps) {
-    const config = statusConfig[status];
+    const config = statusConfig[status] ?? statusConfig['Pending'];
     return (
         <span
             className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${config.classes} ${className}`}
         >
-            <span
-                className={`w-1.5 h-1.5 rounded-full ${status === 'PENDING' ? 'bg-amber-500' : status === 'DISPENSED' ? 'bg-green-500' : 'bg-red-500'
-                    }`}
-            />
+            <span className={`w-1.5 h-1.5 rounded-full ${config.dot}`} />
             {config.label}
         </span>
     );

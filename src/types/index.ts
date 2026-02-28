@@ -19,24 +19,39 @@ export interface LoginResponse {
   user: User;
 }
 
-export interface Medicine {
-  name: string;
+// ── Real DB schema (chronicare.prescrptions) ───────────────────────────────
+export interface PrescriptionItem {
+  medicineId: string;
+  medicineName: string;
   dosage: string;
   frequency: string;
   duration: string;
+  quantity: number;
+  instructions: string;
 }
+
+export type PrescriptionStatus = 'Pending' | 'Dispensed' | 'Cancelled';
 
 export interface Prescription {
   _id: string;
-  patientUniqueId: string;
+  prescriptionId: string;
+  patientId: string;
   patientName: string;
+  disease: string;
+  doctorId: string;
   doctorName: string;
-  medicines: Medicine[];
-  status: 'PENDING' | 'DISPENSED' | 'CANCELLED';
-  notes?: string;
+  items: PrescriptionItem[];
+  diagnosis: string;
+  notes: string;
+  status: PrescriptionStatus;
+  pharmacyShared: boolean;
+  sharedAt: string;
   createdAt: string;
-  updatedAt: string;
+  updatedAt?: string;
 }
+
+// Legacy alias kept for backward compat with older mock type references
+export type Medicine = PrescriptionItem;
 
 export interface Patient {
   _id: string;
